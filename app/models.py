@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+from sqlalchemy import UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 
@@ -36,6 +37,9 @@ class ApiKey(SQLModel, table=True):
 
 class WebhookEvent(SQLModel, table=True):
     __tablename__ = "webhook_events"
+    __table_args__ = (
+        UniqueConstraint("provider", "provider_transaction_id", "status", name="uq_webhook_dedup"),
+    )
 
     id: int | None = Field(default=None, primary_key=True)
     provider: str = Field(default="mtn")

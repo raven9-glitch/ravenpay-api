@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from flask import Blueprint, Response, jsonify, request
 from pydantic import ValidationError
 from ravenpay.core.exceptions import ProviderError
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from app.auth import require_api_key
@@ -51,6 +52,7 @@ def create_payment() -> Response | tuple[Response, int]:
     except ProviderError as e:
         return jsonify({"error": "provider_error", "message": str(e)}), 502
 
+
     with Session(get_engine()) as session:
         row = Transaction(
             reference=str(tx["reference"]),
@@ -64,7 +66,14 @@ def create_payment() -> Response | tuple[Response, int]:
             raw="{}",
         )
         session.add(row)
-        session.commit()
+        try:
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+            return jsonify({
+                "error": "duplicate_reference",
+                "message": f"reference {tx['reference']} already exists",
+            }), 409
         session.refresh(row)
 
     return jsonify(tx), HTTP_CREATED

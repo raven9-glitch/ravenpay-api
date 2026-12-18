@@ -108,3 +108,15 @@ def refund(
 
 
 __all__ = ["collect", "get_status", "refund", "ProviderError"]
+
+
+def verify_webhook_status(provider_transaction_id: str) -> dict[str, object]:
+    """Confirm webhook claim by asking MTN the real status."""
+    client = _make_client()
+    tx = client.get_status("mtn", provider_transaction_id)
+    return {
+        "reference": tx.reference,
+        "status": tx.status.value,
+        "provider_financial_id": tx.provider_financial_id,
+        "reason": tx.reason,
+    }
