@@ -1,6 +1,17 @@
 # Changelog
 
 
+
+## [0.1.3] — 2026-12-19
+
+### Fixed
+- `CONTRIBUTING.md` (was incomplete in v0.1.2)
+- Tag `v0.1.2` was created before docs landed — new tag `v0.1.3` includes full docs
+- `compose.yaml` image pin now includes docs
+
+### Notes
+- No behavior change from v0.1.2
+
 ## [0.1.2] — 2026-12-19
 
 ### Added
