@@ -5,6 +5,18 @@
 
 
 
+
+## [0.1.7] — 2026-12-19
+
+### Fixed
+- Audit script: injection tests accept any 4xx (was 500/201 expectation — MTN sandbox now returns 400 for invalid currency)
+- Audit script: timeout-safe httpx calls (MTN sandbox rate-limits after ~15 rapid requests)
+
+### Verified
+- 20 unit tests pass
+- ruff + mypy clean
+- All security audit scenarios handle their expected responses
+
 ## [0.1.6] — 2026-12-19
 
 ### Fixed

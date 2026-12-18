@@ -19,7 +19,7 @@ class Config:
     mtn_api_user: str | None = None
     mtn_api_key: str | None = None
     mtn_environment: str = "sandbox"
-    version: str = "0.1.6"
+    version: str = "0.1.7"
 
     @classmethod
     def from_env(cls) -> Config:
