@@ -1,3 +1,5 @@
+<!-- Built by RSSA — Raven Software and Systems Architecture -->
+
 # RavenPay API
 
 [![CI](https://github.com/raven9-glitch/ravenpay-api/actions/workflows/ci.yml/badge.svg)](https://github.com/raven9-glitch/ravenpay-api/actions/workflows/ci.yml)
@@ -116,6 +118,13 @@ Expected: 20 tests passing.
 ```fish
 python scripts/api_smoke_test.py
 ```
+
+
+## Built by
+
+**RSSA — Raven Software and Systems Architecture**
+
+RavenPay API is developed and maintained under RSSA, building open-source infrastructure for African payments.
 
 ## License
 

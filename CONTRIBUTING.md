@@ -11,7 +11,6 @@ python -m venv .venv
 source .venv/bin/activate.fish
 pip install -e ".[dev]"
 cp .env.example .env
-# edit .env with your MTN sandbox creds
 ```
 
 ## Before every commit
@@ -22,30 +21,29 @@ mypy app
 pytest -q
 ```
 
-All must pass. 20+ tests.
+All must pass. 20 tests.
 
 ## Adding a new endpoint
 
-1. Create `app/routes/<name>.py` — Flask Blueprint
-2. Add request schema in `app/schemas.py`
-3. Add service function in `app/services.py` (wraps ravenpay SDK)
-4. Register blueprint in `app/__init__.py`
-5. Write tests in `tests/test_<name>.py` using `respx` mocks
+1. `app/routes/<name>.py` — Flask Blueprint
+2. `app/schemas.py` — request schema
+3. `app/services.py` — wraps ravenpay SDK
+4. `app/__init__.py` — register blueprint
+5. `tests/test_<name>.py` — respx mocks
 6. Update `README.md` + `CHANGELOG.md`
 
 ## Adding a new provider
 
 Providers live in the SDK: https://github.com/raven9-glitch/ravenpay-python
-Add the adapter there first. Then add `POST /v1/<provider>/...` routes here.
 
-## Pull request checklist
+## PR checklist
 
 - [ ] One feature per PR
-- [ ] New tests added (respx mocks)
-- [ ] README / CHANGELOG updated
+- [ ] New tests (respx)
+- [ ] README + CHANGELOG updated
 - [ ] `ruff` + `mypy` + `pytest` clean
-- [ ] No new secrets committed
+- [ ] No secrets committed
 
-## Release process
+## Release
 
-Maintainers use `fish scripts/release.fish <version> "<summary>"`.
+Maintainers run `fish scripts/release.fish <version> "<summary>"`.
