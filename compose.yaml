@@ -1,0 +1,35 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Containerfile
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://ravenpay:devpassword@db:5432/ravenpay
+      API_KEYS: ${API_KEYS:-dev-key-1}
+      MTN_SUBSCRIPTION_KEY: ${MTN_SUBSCRIPTION_KEY}
+      MTN_DISBURSEMENT_SUBSCRIPTION_KEY: ${MTN_DISBURSEMENT_SUBSCRIPTION_KEY}
+      MTN_API_USER: ${MTN_API_USER}
+      MTN_API_KEY: ${MTN_API_KEY}
+      MTN_ENVIRONMENT: ${MTN_ENVIRONMENT:-sandbox}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: docker.io/library/postgres:15
+    environment:
+      POSTGRES_USER: ravenpay
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: ravenpay
+    volumes:
+      - ravenpay_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ravenpay -d ravenpay"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ravenpay_pgdata:
