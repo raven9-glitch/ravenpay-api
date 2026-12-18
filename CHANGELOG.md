@@ -1,5 +1,18 @@
 # Changelog
 
+
+## [0.1.2] — 2026-12-19
+
+### Added
+- \`CONTRIBUTING.md\`, \`docs/api.md\`, \`.dockerignore\`
+- \`scripts/release.fish\` helper
+- README "Updating" section
+- Compose image pinned to version
+- \`scripts/api_smoke_test.py\` (fixed escaping bug)
+
+### Notes
+- No behavior changes
+
 ## [0.1.0] — 2026-12-19
 
 ### Added
