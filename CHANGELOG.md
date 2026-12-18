@@ -3,6 +3,17 @@
 
 
 
+
+## [0.1.5] — 2026-12-19
+
+### Fixed
+- Validation errors with ValueError in `ctx` (e.g. null byte in reference) — was 500, now 400 with JSON-serialized details
+- Audit script timeout added to all httpx calls
+
+### Verified
+- Local security audit: 18/18 pass
+- Null-byte reference → 400
+
 ## [0.1.4] — 2026-12-19
 
 ### Security
