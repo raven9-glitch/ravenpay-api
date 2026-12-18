@@ -19,7 +19,7 @@ bp = Blueprint("refunds", __name__)
 
 HTTP_CREATED = 201
 
-def _serialize_validation_errors(errors: list[dict[str, object]]) -> list[dict[str, object]]:
+def _serialize_validation_errors(errors: list[Any]) -> list[dict[str, Any]]:
     """Convert Pydantic ValidationError errors to JSON-safe dicts."""
     out = []
     for err in errors:

@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from datetime import UTC, datetime
+from typing import Any
 
 from flask import Blueprint, Response, jsonify, request
 from pydantic import ValidationError
@@ -22,7 +21,7 @@ bp = Blueprint("payments", __name__)
 
 HTTP_CREATED = 201
 
-def _serialize_validation_errors(errors: list[dict[str, object]]) -> list[dict[str, object]]:
+def _serialize_validation_errors(errors: list[Any]) -> list[dict[str, Any]]:
     """Convert Pydantic ValidationError errors to JSON-safe dicts."""
     out = []
     for err in errors:
