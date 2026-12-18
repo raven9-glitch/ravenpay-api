@@ -7,6 +7,8 @@ from flask import Flask
 from app.config import Config
 from app.db import init_engine
 from app.routes.health import bp as health_bp
+from app.routes.payments import bp as payments_bp
+from app.routes.refunds import bp as refunds_bp
 
 
 def create_app(config: Config | None = None) -> Flask:
@@ -17,6 +19,8 @@ def create_app(config: Config | None = None) -> Flask:
     init_engine(cfg.database_url)
 
     app.register_blueprint(health_bp)
+    app.register_blueprint(payments_bp)
+    app.register_blueprint(refunds_bp)
 
     @app.get("/")
     def root() -> dict[str, str]:
