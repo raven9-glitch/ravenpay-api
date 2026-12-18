@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from datetime import UTC, datetime
 
 from flask import Blueprint, Response, jsonify, request
@@ -19,6 +21,17 @@ from app.services import collect, get_status
 bp = Blueprint("payments", __name__)
 
 HTTP_CREATED = 201
+
+def _serialize_validation_errors(errors: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Convert Pydantic ValidationError errors to JSON-safe dicts."""
+    out = []
+    for err in errors:
+        e = dict(err)
+        if "ctx" in e and isinstance(e["ctx"], dict):
+            e["ctx"] = {k: str(v) for k, v in e["ctx"].items()}
+        out.append(e)
+    return out
+
 HTTP_OK = 200
 
 def _opt_str(v: object) -> str | None:
@@ -38,7 +51,15 @@ def create_payment() -> Response | tuple[Response, int]:
     try:
         req = PaymentRequest(**payload)
     except ValidationError as e:
-        return jsonify({"error": "validation_error", "details": e.errors()}), 400
+        return (
+            jsonify(
+                {
+                    "error": "validation_error",
+                    "details": _serialize_validation_errors(e.errors()),
+                }
+            ),
+            400,
+        )
 
     try:
         tx = collect(
