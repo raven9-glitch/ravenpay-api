@@ -4,11 +4,20 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+MIN_PRINTABLE = 32  # printable ASCII starts here
 
 
 class PaymentRequest(BaseModel):
     reference: str = Field(..., min_length=1, max_length=128)
+
+    @field_validator("reference")
+    @classmethod
+    def _no_control_chars(cls, v: str) -> str:
+        if any(ord(c) < MIN_PRINTABLE for c in v):
+            raise ValueError("reference cannot contain control characters")
+        return v
     amount: Decimal = Field(..., gt=0)
     currency: str = Field(..., min_length=3, max_length=3)
     msisdn: str = Field(..., min_length=5, max_length=20)
@@ -19,6 +28,13 @@ class PaymentRequest(BaseModel):
 
 class RefundRequestAPI(BaseModel):
     reference: str = Field(..., min_length=1, max_length=128)
+
+    @field_validator("reference")
+    @classmethod
+    def _no_control_chars(cls, v: str) -> str:
+        if any(ord(c) < MIN_PRINTABLE for c in v):
+            raise ValueError("reference cannot contain control characters")
+        return v
     amount: Decimal = Field(..., gt=0)
     currency: str = Field(..., min_length=3, max_length=3)
     reference_id_to_refund: str = Field(..., min_length=1)

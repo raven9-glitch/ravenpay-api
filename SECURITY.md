@@ -22,6 +22,20 @@
 - No auth on `/v1/health` — by design for liveness probes.
 - No multi-tenancy — one `.env` = one MTN merchant account.
 
+## Rate limiting (not implemented in v0.1.x)
+
+This API has **no built-in rate limiting**. A malicious client with a valid API key can exhaust Gunicorn workers or trigger MTN rate limits.
+
+**Fix for production:** put behind nginx \`limit_req\` or Caddy, keyed on \`\`.
+
+\`\`\`nginx
+limit_req_zone $http_x_api_key zone=ravenpay:10m rate=10r/s;
+location /v1/ {
+    limit_req zone=ravenpay burst=5 nodelay;
+    proxy_pass http://127.0.0.1:5000;
+}
+\`\`\`
+
 ## Reporting a vulnerability
 
 Email `jovanraven9@gmail.com` — do not open a public issue.

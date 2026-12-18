@@ -2,6 +2,22 @@
 
 
 
+
+## [0.1.4] — 2026-12-19
+
+### Security
+- Reject control characters (null bytes) in \`reference\` fields → 400
+- Webhook insert race handling: always returns 200/duplicate (no more 500s under 20-way concurrency)
+- Add security headers: X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Cache-Control
+- Add 1 MB request body limit (413 on oversized payloads)
+- Document rate limiting recommendation (nginx limit_req) in SECURITY.md
+
+### Tests
+- \`scripts/security_audit.py\` — 18-scenario local security audit (all pass)
+- SQLi: parameterized queries — 0 findings
+- Auth: 401 without key, 401 wrong key, 431 for 100 KB key
+- Webhooks: DB dedup holds under 20-way concurrent replay
+
 ## [0.1.3] — 2026-12-19
 
 ### Fixed

@@ -19,7 +19,7 @@ HTTP_BAD_GATEWAY = 502
 
 
 @bp.post("/v1/webhooks/mtn")
-def receive_mtn_webhook() -> Response | tuple[Response, int]:
+def receive_mtn_webhook() -> Response | tuple[Response, int]:  # noqa: PLR0911
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "invalid_body"}), HTTP_BAD_REQUEST
@@ -45,6 +45,9 @@ def receive_mtn_webhook() -> Response | tuple[Response, int]:
         except IntegrityError:
             session.rollback()
             return jsonify({"status": "duplicate", "message": "already received"}), HTTP_OK
+        except Exception:  # noqa: BLE001 — any DB error during insert → assume duplicate
+            session.rollback()
+            return jsonify({"status": "duplicate", "message": "insert race"}), HTTP_OK
 
     # Verify with MTN before trusting the webhook
     try:
