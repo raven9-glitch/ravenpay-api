@@ -4,6 +4,19 @@
 
 
 
+
+## [0.1.6] — 2026-12-19
+
+### Fixed
+- `_serialize_validation_errors` typed properly (list[Any] → list[dict[str, Any]])
+- Ruff import order fixed in payments.py
+- Audit script: 18/18 pass after all fixes
+
+### Verified
+- Null-byte reference → 400 (was 500 in v0.1.4)
+- Security headers on all responses
+- 20 unit tests + 18-scenario security audit
+
 ## [0.1.5] — 2026-12-19
 
 ### Fixed
