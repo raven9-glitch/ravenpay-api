@@ -1,0 +1,122 @@
+# RavenPay API
+
+[![CI](https://github.com/raven9-glitch/ravenpay-api/actions/workflows/ci.yml/badge.svg)](https://github.com/raven9-glitch/ravenpay-api/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+Self-hostable REST API wrapper for the [RavenPay Python SDK](https://github.com/raven9-glitch/ravenpay-python).
+
+**Why it exists:** non-Python developers (JS, PHP, Java, mobile) can now accept MTN MoMo Uganda payments through HTTP instead of installing the Python SDK.
+
+**Built by [RSSA — Raven Software and Systems Architecture](https://github.com/raven9-glitch/ravenpay-python).**
+
+> ⚠️ **Honest status:** self-hosted only, sandbox-verified, not audited. Use at your own risk for real money. See [SECURITY.md](SECURITY.md).
+
+## What it does
+
+- **POST `/v1/payments`** — request a payment from a customer
+- **GET `/v1/payments/{reference}`** — check payment status
+- **POST `/v1/refunds`** — refund a previous collection
+- **POST `/v1/webhooks/mtn`** — receive MTN callbacks (verified via `get_status`)
+- **GET `/v1/health`** — liveness probe
+
+## Quickstart (Podman)
+
+```fish
+git clone https://github.com/raven9-glitch/ravenpay-api.git
+cd ravenpay-api
+cp .env.example .env
+# → edit .env with your MTN sandbox credentials + API key
+podman-compose up --build -d
+curl http://localhost:5000/v1/health
+```
+
+Expected: `{"service":"ravenpay-api","status":"ok","version":"0.1.0"}`
+
+## Test it
+
+### Health (no auth)
+```bash
+curl http://localhost:5000/v1/health
+```
+
+### Create a payment
+```bash
+curl -X POST http://localhost:5000/v1/payments \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: dev-key-1" \
+  -d '{"reference":"order-1","amount":"100","currency":"EUR","msisdn":"46733123454"}'
+```
+
+Returns `201 Created` with a `provider_transaction_id` (plain UUID v4).
+
+### Poll status
+```bash
+curl http://localhost:5000/v1/payments/order-1 \
+  -H "X-API-Key: dev-key-1"
+```
+
+### Refund
+```bash
+curl -X POST http://localhost:5000/v1/refunds \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: dev-key-1" \
+  -d '{"reference":"refund-1","amount":"100","currency":"EUR","reference_id_to_refund":"<provider_tx_id>"}'
+```
+
+## Configuration (.env)
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Postgres connection string |
+| `API_KEYS` | Comma-separated keys for `X-API-Key` auth |
+| `MTN_SUBSCRIPTION_KEY` | Collections subscription key |
+| `MTN_DISBURSEMENT_SUBSCRIPTION_KEY` | Disbursements subscription key |
+| `MTN_API_USER` | API User UUID v4 |
+| `MTN_API_KEY` | API Key (from `/apikey` endpoint) |
+| `MTN_ENVIRONMENT` | `sandbox` or `production` |
+
+## Error codes
+
+| HTTP | Meaning |
+|---|---|
+| 200 | Success |
+| 201 | Payment / refund created |
+| 400 | Validation error (bad body) |
+| 401 | Missing or invalid `X-API-Key` |
+| 404 | Reference not found |
+| 409 | Duplicate reference (already exists) |
+| 502 | Provider (MTN) rejected or failed |
+
+## Security
+
+**This is a self-hosted service. You run it with your own MTN credentials.**
+
+- **API key auth** — `X-API-Key` header on every payment/refund route. Store only the **SHA-256 hash** in production (currently plaintext compare, will be upgraded).
+- **Webhook verification** — MTN sandbox does not sign callbacks. When a webhook arrives, we call `client.get_status(tx_id)` to confirm with MTN before trusting it. A fake webhook cannot mark a payment successful.
+- **Webhook dedup** — `UNIQUE(provider, provider_transaction_id, status)` at the DB level. Replays are 200-but-no-op.
+- **MTN credentials never logged** — loaded from env at request time, never echoed back.
+- **No CORS** — this is server-to-server only. Frontends must not talk to this API directly.
+
+For production: **put this behind HTTPS (Caddy, nginx + Let's Encrypt)**. Never expose Flask/Gunicorn directly to the internet.
+
+See [SECURITY.md](SECURITY.md) for the full honest limitations list.
+
+## Development
+
+```fish
+ruff check app tests
+mypy app
+pytest -q
+```
+
+Expected: 20 tests passing.
+
+## Run tests against live MTN sandbox
+
+```fish
+python scripts/api_smoke_test.py
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

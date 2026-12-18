@@ -9,4 +9,4 @@ RUN pip install --no-cache-dir .
 
 EXPOSE 5000
 
-CMD ["gunicorn", "-b", "0.0.0.0:5000", "-w", "2", "app:create_app()"]
+CMD ["gunicorn", "-b", "0.0.0.0:5000", "-w", "2", "--preload", "app:create_app()"]
