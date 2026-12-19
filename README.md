@@ -103,6 +103,17 @@ For production: **put this behind HTTPS (Caddy, nginx + Let's Encrypt)**. Never 
 
 See [SECURITY.md](SECURITY.md) for the full honest limitations list.
 
+
+
+## Version highlights
+
+| Version | What landed |
+|---|---|
+| **0.1.6** | Audit script timeout-safe (MTN sandbox rate limits) |
+| 0.1.5 | Validation error serialization fix — null bytes now 400, not 500 |
+| 0.1.4 | Security hardening: 1 MB body limit, security headers, race fixes |
+| 0.1.0 | Flask API skeleton: payments, status, refunds, webhooks |
+
 ## Development
 
 ```fish
