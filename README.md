@@ -120,83 +120,66 @@ See [SECURITY.md](SECURITY.md) for the full honest limitations list.
 
 ## Repository layout
 
-\`\`\`text
+```text
 ravenpay-api/
-├── app/                       # The Flask application
-│   ├── __init__.py            #   create_app() factory + route registration
-│   ├── config.py              #   Config class — reads env vars
-│   ├── auth.py                #   X-API-Key validation (hmac.compare_digest)
-│   ├── db.py                  #   SQLModel engine + session helper
-│   ├── models.py              #   SQLModel tables: Transaction, ApiKey, WebhookEvent
-│   ├── schemas.py             #   Pydantic request schemas (with validators)
-│   ├── services.py            #   Wraps the ravenpay SDK — collect, refund, verify_webhook_status
-│   └── routes/                #   Flask Blueprints — one per endpoint family
-│       ├── health.py          #     GET /v1/health
-│       ├── payments.py        #     POST /v1/payments, GET /v1/payments/<ref>
-│       ├── refunds.py         #     POST /v1/refunds
-│       └── webhooks.py        #     POST /v1/webhooks/mtn
+├── app/
+│   ├── __init__.py        Flask app factory + blueprint registration
+│   ├── config.py          Environment config (Config class)
+│   ├── auth.py            X-API-Key validation (hmac.compare_digest)
+│   ├── db.py              SQLModel engine + session
+│   ├── models.py          DB tables: Transaction, ApiKey, WebhookEvent
+│   ├── schemas.py         Pydantic request schemas + validators
+│   ├── services.py        Wraps ravenpay SDK (collect, refund, verify)
+│   └── routes/
+│       ├── health.py      GET  /v1/health
+│       ├── payments.py    POST /v1/payments, GET /v1/payments/<ref>
+│       ├── refunds.py     POST /v1/refunds
+│       └── webhooks.py    POST /v1/webhooks/mtn
 │
-├── tests/                     # 20 unit tests (mocked with respx)
-│   ├── conftest.py            #   pytest fixtures: app, client
-│   ├── test_health.py         #   /v1/health + / endpoints
-│   ├── test_auth.py           #   X-API-Key validation
-│   ├── test_payments.py       #   payments + validation + provider errors
-│   ├── test_refunds.py        #   refunds
-│   └── test_webhooks.py       #   webhooks + dedup + verify-via-get_status
-│
+├── tests/                 20 unit tests (mocked with respx)
 ├── scripts/
-│   ├── security_audit.py      # 18-scenario attack suite (local)
-│   ├── api_smoke_test.py      # End-to-end live sandbox test via HTTP
-│   ├── sync_secrets.fish      # Push secrets to GitHub Actions
-│   └── release.fish           # One-command release helper
+│   ├── security_audit.py  18-scenario attack suite
+│   ├── api_smoke_test.py  Live sandbox smoke test
+│   ├── sync_secrets.fish  Sync .env → GitHub Secrets
+│   └── release.fish       One-command release helper
 │
 ├── docs/
-│   └── api.md                 # Full endpoint reference (bodies, errors, responses)
+│   └── api.md             Full endpoint reference
 │
 ├── .github/workflows/
-│   └── ci.yml                 # ruff + mypy + pytest on 3.11/3.12/3.13
+│   └── ci.yml             ruff + mypy + pytest on 3.11/3.12/3.13
 │
-├── compose.yaml               # Podman Compose: api + postgres 15
-├── Containerfile              # Podman image build (python:3.11-slim + gunicorn)
-├── pyproject.toml             # Package metadata + tool config
-├── .env.example               # Configuration template
-├── .dockerignore              # Keep image small
-├── .gitignore                 # Never commit .env
-├── CHANGELOG.md               # Version history
-├── CONTRIBUTING.md            # How to contribute
-├── SECURITY.md                # Honest limitations + rate limiting guidance
-├── LICENSE                    # MIT (RSSA)
-└── README.md                  # You are here
-\`\`\`
+├── compose.yaml           Podman Compose: api + postgres:15
+├── Containerfile          Podman build (python:3.11-slim + gunicorn)
+└── pyproject.toml         Package metadata + tool config
+```
 
-### Where the app code goes
+### How a request flows
 
-- **\`app/routes/\`** — HTTP endpoints. Thin — parse request, call service, return JSON.
-- **\`app/services.py\`** — Business logic. Wraps \`ravenpay\` SDK calls. Handles \`ProviderError\`.
-- **\`app/schemas.py\`** — Input validation (Pydantic). Includes control-character rejection.
-- **\`app/models.py\`** — Database tables. \`webhook_events\` has a UNIQUE constraint for dedup.
-- **\`app/auth.py\`** — API key verification. Uses \`hmac.compare_digest\` (timing-safe).
+| Step | File | What happens |
+|------|------|--------------|
+| 1 | `app/routes/payments.py` | Flask receives `POST /v1/payments` |
+| 2 | `app/auth.py` | Checks `X-API-Key` header |
+| 3 | `app/schemas.py` | Pydantic validates the JSON body |
+| 4 | `app/services.py` | Calls `ravenpay` SDK → MTN API |
+| 5 | `app/models.py` | Saves the transaction row in Postgres |
+| 6 | — | Returns `201 Created` with JSON |
 
-### Where data flows
+### What runs in the container
 
-\`\`\`
-Client
-  → POST /v1/payments (X-API-Key)
-  → app/routes/payments.py (parse + validate)
-  → app/schemas.py PaymentRequest (Pydantic)
-  → app/services.py collect() → ravenpay SDK → MTN API
-  → Postgres transactions table (persist)
-  → JSON response
-\`\`\`
+Only `app/` and installed packages are inside the Podman image.
+Tests, scripts, and docs stay in the GitHub repo.
 
-### How to add a new endpoint
+### Adding a new endpoint
 
-1. Add a schema in \`app/schemas.py\`
-2. Add a service function in \`app/services.py\` (if it calls the SDK)
-3. Create \`app/routes/<name>.py\` with a Blueprint
-4. Register the Blueprint in \`app/__init__.py\`
-5. Add tests in \`tests/test_<name>.py\` (respx mocks)
-6. Update \`README.md\` + \`docs/api.md\` + \`CHANGELOG.md\`
+1. Add a Pydantic schema in `app/schemas.py`
+2. Add a service function in `app/services.py`
+3. Create `app/routes/<name>.py` (Flask Blueprint)
+4. Register it in `app/__init__.py`
+5. Add tests in `tests/test_<name>.py` using `respx`
+6. Update `README.md`, `docs/api.md`, `CHANGELOG.md`
+
+---
 
 ## Development
 
