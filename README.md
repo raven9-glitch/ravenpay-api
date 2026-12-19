@@ -115,6 +115,9 @@ See [SECURITY.md](SECURITY.md) for the full honest limitations list.
 | 0.1.0 | Flask API skeleton: payments, status, refunds, webhooks |
 
 
+
+> **What gets deployed:** the entire \`app/\` folder + \`pyproject.toml\` inside the Podman container. Tests, scripts, and docs stay in the GitHub repo but not in the runtime image (see \`.dockerignore\`).
+
 ## Repository layout
 
 \`\`\`text
