@@ -182,6 +182,19 @@ Tests, scripts, and docs stay in the GitHub repo.
 ---
 
 
+
+## Looking for provider adapters
+
+New providers are added in the [SDK repo](https://github.com/raven9-glitch/ravenpay-python):
+
+- 🇰🇪 [M-Pesa Daraja adapter (Kenya)](https://github.com/raven9-glitch/ravenpay-python/issues/1)
+- 🇺🇬 [Airtel Money Uganda adapter](https://github.com/raven9-glitch/ravenpay-python/issues/2)
+
+Once added there, the API picks them up automatically.
+
+---
+
+
 ## Development
 
 ```fish
