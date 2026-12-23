@@ -195,6 +195,20 @@ Once added there, the API picks them up automatically.
 ---
 
 
+
+## Reconciliation
+
+Webhooks from MTN sandbox are unsigned — and in production, webhooks can be delayed or never arrive. To catch stuck-pending transactions, run the reconciliation job on a schedule:
+
+```fish
+python scripts/reconcile.py
+```
+
+It polls `get_status()` for any transaction that has been pending for more than 5 minutes and updates the DB with the real MTN status. Safe to run every 5 minutes — idempotent, read-only until the actual status arrives.
+
+---
+
+
 ## Development
 
 ```fish
